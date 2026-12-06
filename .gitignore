@@ -3,3 +3,12 @@ __pycache__/
 VideoWork/
 work/
 *.wav
+*.mp4
+*.mov
+*.m4a
+*.mp3
+!.claude/skills/video-editor/sfx/*.mp3
+inbox/*
+!inbox/.gitkeep
+outputs/*
+!outputs/.gitkeep
