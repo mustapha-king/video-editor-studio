@@ -258,6 +258,19 @@ Read `reference/motion-edit-playbook.md` first. In short:
 - If WSL or `editor-v1` is missing, say so and fall back to the fast edit with captions, or offer to
   set it up (explain what it installs first).
 
+### Picture-first mode (80 % pictures, 20 % text) — `toolkit/pics.py`
+
+When the director wants "more visuals, less text": every product or place the voice names gets its own
+picture card landing on that word, over the director's clips playing **blurred** in the background.
+- `pics.reel(cuts, end)`: blurred background clips with crossfades. `pics.pics([(photo, label, t)], end)`:
+  a card per named thing. Also `tiles` (duo/trio/quad/grid20), `clipcard`, `fullclip`, `fullpic`,
+  `strips`, `tag` (headline sticker), `stamp`, `phone` (scrolling catalogue).
+- Five card styles: navy (drop), atlas (postcards), festive (gold glow), ledger (feed swipe), site (panel wipe).
+  One style per video.
+- A registry refuses any photo or clip used twice in one video, and banned media (watermarks, other brands).
+- Templates: `scenes_p60.py` … `scenes_p64.py`; build with `build_v.py <module> <theme>`.
+- Sound: whoosh every second card change, a hit on big numbers, 8–9 effects per video.
+
 ## 12 · Study a reference video
 
 When the director says "edit it like this one", run:

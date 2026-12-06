@@ -18,6 +18,10 @@ THEMES = {
  'paper': dict(name='paper', acc='#FF5A1F', acc2='#0E7A5F', red='#E5231B', ink='#14110F', fg='#14110F', dark=False,
                amb='radial-gradient(ellipse 120% 80% at 50% 25%,#FFF8EA 0%,#F2E8D3 70%,#E9DCC1 100%)', dust='#FF5A1F',
                card='#FFFFFF', cardb='5px solid #14110F', cardsh='10px 10px 0 #14110F', radius=22, lbl='#14110F', kinds=('wipeD', 'wipeR', 'zoom', 'wipeL'), font='serif'),
+ 'navy': dict(name='navy', acc='#F2B705', acc2='#1E6BFF', red='#FF4D4D', ink='#0A1A3F', fg='#fff', dark=True,
+              amb='radial-gradient(ellipse 130% 80% at 50% 20%,#16306B 0%,#0A1A3F 55%,#050D22 100%)', dust='#F2B705',
+              card='rgba(10,26,63,.88)', cardb='3px solid #1E6BFF', cardsh='0 0 0 1px rgba(242,183,5,.25),0 24px 60px rgba(0,0,0,.55)',
+              radius=28, lbl='#fff', kinds=('splitV', 'diag', 'splitH', 'diag'), font='montserrat'),
  'gold': dict(name='gold', acc='#F4C95D', acc2='#2FD6C3', red='#FF4D4D', ink='#0B0B10', fg='#fff', dark=True,
               amb='radial-gradient(ellipse 120% 70% at 50% 35%,#241C0E 0%,#0B0B10 70%)', dust='#F4C95D',
               card='rgba(12,12,18,.80)', cardb='2px solid rgba(244,201,93,.40)', cardsh='0 22px 60px rgba(0,0,0,.55)',
@@ -50,6 +54,12 @@ def init(dur, words, theme='gold'):
 .mt-card{{position:absolute;background:{TH['card']};border:{TH['cardb']};border-radius:{TH['radius']}px;box-shadow:{TH['cardsh']}}}
 .mt-lbl{{font:800 46px/1 var(--ev1-grotesk);color:{TH['lbl']};letter-spacing:.02em;text-transform:uppercase;white-space:nowrap}}
 ''')
+    if TH['name'] == 'navy':
+        c.css.append('''
+@font-face{font-family:"Brand Sans";src:url("assets/ev1/fonts/Montserrat-Black.ttf") format("truetype");font-weight:900;font-display:block}
+body{--ev1-grotesk:"Brand Sans","EV1 Grotesk",Arial,sans-serif}
+.mt-t,.mt-lbl{font-family:"Brand Sans","EV1 Grotesk",Arial,sans-serif}
+''')
     return c
 
 
@@ -78,7 +88,7 @@ def T(word, after=0.0):
 
 _sfx = dict(tr=0, hit=0, cta=0)
 SFXSET = {'neon': (['SFX_whoosh', 'SFX_shutter'], 'SFX_subdrop'), 'paper': (['SFX_shutter', 'SFX_whoosh'], 'SFX_gavel'),
-          'gold': (['SFX_riser', 'SFX_whoosh'], 'SFX_subdrop')}
+          'gold': (['SFX_riser', 'SFX_whoosh'], 'SFX_subdrop'), 'navy': (['SFX_shutter', 'SFX_riser'], 'SFX_impact')}
 
 
 def whoosh(t, g=0.26):
@@ -103,11 +113,11 @@ def hit(t, g=0.32):
 
 
 def PBS():
-    return {'neon': '0 0 40px rgba(255,61,154,.6),0 30px 80px rgba(0,0,0,.6)', 'paper': '14px 14px 0 #14110F'}.get(TH['name'], '0 30px 80px rgba(0,0,0,.6)')
+    return {'neon': '0 0 40px rgba(255,61,154,.6),0 30px 80px rgba(0,0,0,.6)', 'paper': '14px 14px 0 #14110F', 'navy': '0 0 0 10px rgba(30,107,255,.25),0 30px 80px rgba(0,0,0,.6)'}.get(TH['name'], '0 30px 80px rgba(0,0,0,.6)')
 
 
 def PBB():
-    return {'neon': '4px solid #26E6FF', 'paper': '6px solid #14110F'}.get(TH['name'], '3px solid rgba(255,255,255,.18)')
+    return {'neon': '4px solid #26E6FF', 'paper': '6px solid #14110F', 'navy': '5px solid #F2B705'}.get(TH['name'], '3px solid rgba(255,255,255,.18)')
 
 
 def layer(t0, t1, html, z, clip_id=None):
@@ -131,6 +141,13 @@ def reveal(eid, t, kind='circle', d=0.5, origin='50% 62%'):
              'wipeR': 'inset(0% 0% 0% 100%)'}[kind]
         c.pre.append(f'gsap.set("#{eid}",{{clipPath:"{a}"}});')
         c.at(f'tl.to("#{eid}",{{clipPath:"inset(0% 0% 0% 0%)",duration:{d},ease:"power3.inOut"}},{t:.4f});')
+    elif kind in ('splitV', 'splitH'):
+        a = 'inset(0% 50% 0% 50%)' if kind == 'splitV' else 'inset(50% 0% 50% 0%)'
+        c.pre.append(f'gsap.set("#{eid}",{{clipPath:"{a}"}});')
+        c.at(f'tl.to("#{eid}",{{clipPath:"inset(0% 0% 0% 0%)",duration:{d},ease:"expo.inOut"}},{t:.4f});')
+    elif kind == 'diag':
+        c.pre.append(f'gsap.set("#{eid}",{{clipPath:"polygon(0% 0%,0% 0%,0% 0%,0% 0%)"}});')
+        c.at(f'tl.to("#{eid}",{{clipPath:"polygon(0% 0%,200% 0%,100% 100%,0% 200%)",duration:{d},ease:"power3.inOut"}},{t:.4f});')
     elif kind == 'zoom':
         c.pre.append(f'gsap.set("#{eid}",{{opacity:0}});')
         c.at(f'tl.fromTo("#{eid}",{{scale:1.35,opacity:0}},{{scale:1,opacity:1,duration:{d},ease:"power3.out",immediateRender:false}},{t:.4f});')
@@ -227,11 +244,24 @@ def ambient(t0, t1, z, hue=0, photos=None):
             html.append(f'<div id="{i}" style="position:absolute;left:{x}px;top:{y}px;width:{sz}px;height:{sz}px;border:8px solid {TH["acc"]};'
                         f'border-radius:{60 if k else 140}px;opacity:.22;transform:rotate({rot}deg)"></div>')
             mv.append((i, 120 if k else -120, -90 if k else 90))
+    elif nm == 'navy':
+        for k, (x, rot) in enumerate([(-300, 22), (500, 22)]):
+            i = c.uid('lsk')
+            html.append(f'<div id="{i}" style="position:absolute;left:{x}px;top:-400px;width:260px;height:2800px;opacity:.20;'
+                        f'background:linear-gradient(90deg,transparent,#1E6BFF,transparent);transform:rotate({rot}deg);filter:blur(30px)"></div>')
+            mv.append((i, 520 if k == 0 else 380, 0))
+        for k in range(16):
+            i = c.uid('flk')
+            x, y, sz = RND.randint(30, 1050), RND.randint(250, 1650), RND.randint(10, 26)
+            html.append(f'<div id="{i}" style="position:absolute;left:{x}px;top:{y}px;width:{sz}px;height:{int(sz * 0.6)}px;'
+                        f'background:linear-gradient(135deg,#FFE08A,#F2B705 55%,#B88400);opacity:{RND.uniform(.35, .8):.2f};'
+                        f'border-radius:2px;transform:rotate({RND.randint(0, 90)}deg)"></div>')
+            mv.append((i, RND.randint(-60, 60), -RND.randint(120, 320)))
     else:                                  # gold: soft light cone + dust
         html.append('<div style="position:absolute;left:140px;top:-200px;width:800px;height:1500px;opacity:.16;'
                     'background:linear-gradient(180deg,rgba(244,201,93,.9),transparent 80%);transform:skewX(-14deg);filter:blur(40px)"></div>')
     ids = []
-    for k in range(14):
+    for k in range(14 if nm != 'navy' else 0):
         i = c.uid('dst')
         x, y, sz = RND.randint(40, 1040), RND.randint(300, 1500), RND.randint(6, 20)
         html.append(f'<div id="{i}" style="position:absolute;left:{x}px;top:{y}px;width:{sz}px;height:{sz}px;border-radius:50%;'
@@ -503,10 +533,10 @@ def bigword(t0, t1, text, z, y=620, size=190, color='#fff', kind='shock', light=
 def cta(t0, t1, z=850):
     sid, aid = c.uid('cta'), c.uid('arw')
     nm = TH['name']
-    fill, line, txt = {'neon': ('#FF3D9A', '#26E6FF', '#fff'), 'paper': ('#FF5A1F', '#14110F', '#14110F')}.get(nm, ('#FFD400', '#111', '#111'))
+    fill, line, txt = {'neon': ('#FF3D9A', '#26E6FF', '#fff'), 'paper': ('#FF5A1F', '#14110F', '#14110F'), 'navy': ('#F2B705', '#1E6BFF', '#0A1A3F')}.get(nm, ('#FFD400', '#111', '#111'))
     arrow = (f'<svg viewBox="0 0 120 150" width="170" height="214" style="display:block;margin-top:10px">'
              f'<path d="M42 6 H78 V78 H112 L60 142 L8 78 H42 Z" fill="{fill}" stroke="{line}" stroke-width="7" stroke-linejoin="round"/></svg>')
-    shadow = '0 0 36px rgba(255,61,154,.8)' if nm == 'neon' else '0 12px 0 ' + line
+    shadow = '0 0 36px rgba(255,61,154,.8)' if nm == 'neon' else ('0 0 0 6px #0A1A3F,0 14px 40px rgba(30,107,255,.7)' if nm == 'navy' else '0 12px 0 ' + line)
     pill = (f'<div style="background:{fill};color:{txt};border:7px solid {line};border-radius:{40 if nm == "neon" else 30}px;padding:20px 38px;'
             f'font:900 64px/1 var(--ev1-grotesk);letter-spacing:-0.01em;white-space:nowrap;box-shadow:{shadow}">CLICK THE LINK BELOW</div>')
     inner = (f'<div id="{sid}" style="position:absolute;left:0;top:1500px;width:1080px;display:flex;flex-direction:column;align-items:center;'
@@ -527,7 +557,7 @@ def cta(t0, t1, z=850):
 def captions_mt(words, ends_pad, emph=(), skip=(), y=1330, z=900):
     """words = [(text, s, e)]; emph = normalised words highlighted; skip = [(a,b)] no captions"""
     nm = TH['name']
-    base = {'neon': 86, 'paper': 76, 'gold': 80}[nm]
+    base = {'neon': 86, 'paper': 76, 'gold': 80, 'navy': 78}[nm]
     MAXW = 900
 
     def skipped(t): return any(a <= t < b for a, b in skip)
@@ -553,7 +583,16 @@ def captions_mt(words, ends_pad, emph=(), skip=(), y=1330, z=900):
             em = norm(w) in emph
             ts, te = max(t0, fr(s)), fr(e)
             W = esc(w.upper())
-            if nm == 'neon':
+            if nm == 'navy':
+                money = any(ch.isdigit() for ch in w) or '₦' in w or norm(w) in ('naira', 'million', 'thousand')
+                col = TH['acc'] if (money or em) else '#fff'
+                # the whole phrase is visible from the start (box never half-empty); the spoken word lights up
+                spans.append(f'<span id="{wid}" style="display:inline-block;color:{col}">{W}</span>')
+                if not (money or em):
+                    fx.append(f'tl.set("#{wid}",{{color:"{TH["acc"]}",y:-6}},{ts:.4f});tl.set("#{wid}",{{color:"#fff",y:0}},{max(te, ts + 0.14):.4f});')
+                else:
+                    fx.append(f'tl.fromTo("#{wid}",{{scale:1}},{{scale:1.06,duration:0.12,yoyo:true,repeat:1,ease:"power2.out",immediateRender:false}},{ts:.4f});')
+            elif nm == 'neon':
                 col = '#FFE66D' if em else '#fff'
                 rot = RND.uniform(-4, 4)
                 spans.append(f'<span id="{wid}" style="display:inline-block;opacity:0;color:{col};padding:4px 16px;border-radius:20px;'
@@ -578,7 +617,12 @@ def captions_mt(words, ends_pad, emph=(), skip=(), y=1330, z=900):
                           f'tl.to("#{wid}",{{scale:1,duration:0.2,ease:"power2.out"}},{ts + 0.16:.4f});')
         gid, uid_ = c.uid('cg'), c.uid('cu')
         inner = ''.join(spans)
-        if nm == 'neon':
+        if nm == 'navy':
+            box = (f'<div id="{gid}" style="display:flex;justify-content:center;align-items:center;gap:{gap}px;font:900 {size}px/1.05 \'Brand Sans\',var(--ev1-grotesk);'
+                   f'color:#fff;letter-spacing:-0.01em;white-space:nowrap;background:#1E6BFF;padding:20px 36px 22px;border-radius:22px;'
+                   f'box-shadow:0 0 0 5px #0A1A3F,0 16px 40px rgba(0,0,0,.5)">{inner}</div>')
+            fx.insert(0, f'tl.fromTo("#{gid}",{{y:40,scaleX:0.85,opacity:0}},{{y:0,scaleX:1,opacity:1,duration:0.16,ease:"back.out(2)",immediateRender:false}},{t0:.4f});')
+        elif nm == 'neon':
             box = (f'<div id="{gid}" style="display:flex;justify-content:center;align-items:center;gap:{gap}px;font:900 {size}px/1 var(--ev1-grotesk);'
                    f'color:#fff;letter-spacing:-0.01em;white-space:nowrap;-webkit-text-stroke:2px rgba(8,0,20,.9)">{inner}</div>')
             fx.insert(0, f'tl.fromTo("#{gid}",{{y:30,opacity:0}},{{y:0,opacity:1,duration:0.12,ease:"power2.out",immediateRender:false}},{t0:.4f});')
@@ -613,6 +657,18 @@ def finish_mt(vo_end, dur):
                f'stroke-dasharray="5890 5890" stroke-dashoffset="5890" stroke-linecap="butt" style="filter:drop-shadow(0 0 14px #1F6BFF)"/></svg>')
         c.clip(t0, t1, svg, z=960, cls='', style=full_style)
         c.pre.append(f'gsap.set("#{pid}",{{strokeDashoffset:5890}});')
+        c.at(f'tl.to("#{pid}",{{strokeDashoffset:0,duration:{t1 - t0:.3f},ease:"none"}},{t0:.4f});')
+    elif nm == 'navy':
+        pid, did = c.uid('pb'), c.uid('pd')
+        per = 2 * (1062 + 1902)
+        corners = ''.join(f'<path d="{d}" fill="none" stroke="#F2B705" stroke-width="8" stroke-linecap="round"/>' for d in (
+            'M30 110 V30 H110', 'M970 30 H1050 V110', 'M1050 1810 V1890 H970', 'M110 1890 H30 V1810'))
+        svg = (f'<svg width="1080" height="1920" viewBox="0 0 1080 1920" style="position:absolute;left:0;top:0">'
+               f'<rect x="9" y="9" width="1062" height="1902" fill="none" stroke="rgba(30,107,255,.18)" stroke-width="10"/>'
+               f'<rect id="{pid}" x="9" y="9" width="1062" height="1902" fill="none" stroke="#1E6BFF" stroke-width="10" '
+               f'stroke-dasharray="{per} {per}" stroke-dashoffset="{per}" style="filter:drop-shadow(0 0 10px #1E6BFF)"/>{corners}</svg>')
+        c.clip(t0, t1, svg, z=960, cls='', style=full_style)
+        c.pre.append(f'gsap.set("#{pid}",{{strokeDashoffset:{per}}});')
         c.at(f'tl.to("#{pid}",{{strokeDashoffset:0,duration:{t1 - t0:.3f},ease:"none"}},{t0:.4f});')
     elif nm == 'paper':    # sticker frame
         c.clip(t0, t1, '<div style="position:absolute;left:0;top:0;width:1080px;height:1920px;box-sizing:border-box;border:16px solid #14110F"></div>',
