@@ -1,0 +1,22 @@
+{
+  "_help": "One entry per account. 'defaults' are the answers to the three intake questions; when set, don't ask again. Colours are hex. 'fontsdir' (relative to this skill folder, or absolute) holds the brand font files; apply_cuts.py hands them to the caption renderer. 'logo' is a path to a PNG with transparency.",
+  "active": "main",
+  "channels": {
+    "main": {
+      "name": "Main account (TikTok + Instagram)",
+      "ask_questions": true,
+      "defaults": null,
+      "colors": {
+        "background": "#0A1A3F",
+        "caption_box": "#1E6BFF",
+        "accent": "#F2B705",
+        "primary": "#FFFFFF"
+      },
+      "color_roles": "Navy = backgrounds and end cards. Electric blue = caption boxes and the progress outline. Gold = money, prices, numbers and key words (resin-flake gold). White = all reading text.",
+      "font": "Montserrat Black",
+      "fontsdir": "fonts",
+      "logo": null,
+      "notes": "Chosen 2026-11-24. Montserrat Black: wide, heavy, readable small, includes the naira sign. Colour hex values are Claude's picks for navy / electric blue / gold; adjust if the brand has exact codes."
+    }
+  }
+}
