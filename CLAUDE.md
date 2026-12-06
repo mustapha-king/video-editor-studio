@@ -4,6 +4,11 @@ This repository is the director's video-editing studio for Claude Code on the ph
 The editor is the `video-editor` skill in `.claude/skills/video-editor/`. **Use it for every edit.**
 Explain things in short, simple sentences.
 
+## Installing (first session)
+When asked to install or set up: **ask the director nothing.** Run `bash setup.sh`, fix what you can
+yourself, and report in two or three short sentences. Only speak up if something is truly blocked
+(for example network access), and then say exactly which setting to change.
+
 ## Every session
 - `setup.sh` runs automatically at the start (ffmpeg, Whisper, OpenCV). If it says something is MISSING,
   run `bash setup.sh` and read the error. If downloads are blocked, tell the director to set this
